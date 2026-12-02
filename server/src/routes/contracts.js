@@ -304,8 +304,29 @@ router.post('/generate', async (req, res) => {
   } catch (error) {
     logRouteError('Erro ao gerar contrato', error)
 
-    return res.status(500).json({
-      error: 'Não foi possível gerar o contrato.'
+    const message = error?.message || 'Falha desconhecida ao gerar o contrato.'
+
+    // Mensagens de validação são seguras para orientar o cliente.
+    // Detalhes internos do banco/infraestrutura permanecem apenas no log.
+    const safeValidationErrors = [
+      'Dados da empresa ou contrato não informados.',
+      'Razão social da empresa não informado.',
+      'CNPJ da empresa não informado.',
+      'Representante legal não informado.',
+      'CPF do representante não informado.',
+      'Dados do contrato incompletos.',
+      'Valor mensal do contrato inválido.',
+      'Endereço da empresa não informado.',
+      'Configure os dados oficiais da CONTRATADA antes de gerar contratos reais.',
+      'CNPJ da CONTRATADA não informado.'
+    ]
+
+    const isSafeValidationError = safeValidationErrors.includes(message)
+
+    return res.status(isSafeValidationError ? 422 : 500).json({
+      error: isSafeValidationError
+        ? message
+        : 'Não foi possível gerar o contrato. A equipe FOODCORE deve verificar os logs do servidor.'
     })
   }
 })

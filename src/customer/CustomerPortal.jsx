@@ -42,6 +42,18 @@ const PAYMENT_FILE_TYPES = [
 ]
 
 const STATUS_CONFIG = {
+  awaiting_contract: {
+    title: 'Contrato aguardando assinatura',
+    description: 'Seu cadastro foi aprovado. Gere o contrato em PDF, assine pelo gov.br e envie o documento para análise.',
+    icon: FileText,
+    color: 'info'
+  },
+  contract_approved: {
+    title: 'Contrato aprovado',
+    description: 'Seu contrato foi aprovado. Aguarde a disponibilização ou conclua o pagamento, quando liberado.',
+    icon: CheckCircle2,
+    color: 'success'
+  },
   pending_review: {
     title: 'Cadastro em análise',
     description: 'Nossa equipe está verificando os dados da sua empresa.',
@@ -368,11 +380,13 @@ export function CustomerDashboardPage() {
 
           {[
             'pending_review',
+            'awaiting_contract',
+            'contract_approved',
             'awaiting_payment',
             'payment_under_review'
           ].includes(customer.registrationStatus) && (
             <a href="/pagamento" className="fc-portal-action">
-              Acessar pagamento <ArrowRight size={17} />
+              {customer.registrationStatus === 'awaiting_contract' ? 'Gerar contrato' : 'Acessar pagamento'} <ArrowRight size={17} />
             </a>
           )}
 
